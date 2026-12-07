@@ -201,18 +201,20 @@ def _convert_cw_scalar(field_name: str, text: str, parent_field: str = "") -> ob
     return text
 
 
-def _xml_element_to_json(elem: ET.Element, field_name: str, parent_field: str = "") -> object:
+def _xml_element_to_json(
+    elem: ET.Element, field_name: str, parent_field: str = "", is_list_item: bool = False
+) -> object:
     """Convert a CloudWatch Query XML element into its awsJson1_0 representation."""
     children = list(elem)
     if not children:
-        if field_name in CW_LIST_FIELDS:
+        if not is_list_item and field_name in CW_LIST_FIELDS:
             return []
-        if field_name in CW_MAP_FIELDS:
+        if not is_list_item and field_name in CW_MAP_FIELDS:
             return {}
         return _convert_cw_scalar(field_name, elem.text or "", parent_field)
 
     child_names = [_strip_ns(child.tag) for child in children]
-    if field_name in CW_MAP_FIELDS and all(name == "entry" for name in child_names):
+    if not is_list_item and field_name in CW_MAP_FIELDS and all(name == "entry" for name in child_names):
         mapped: dict[str, object] = {}
         for entry in children:
             key_text = ""
@@ -224,16 +226,16 @@ def _xml_element_to_json(elem: ET.Element, field_name: str, parent_field: str = 
                 elif sub_name == "value":
                     val_elem = sub
             if val_elem is not None:
-                mapped[key_text] = _xml_element_to_json(val_elem, field_name, parent_field)
+                mapped[key_text] = _xml_element_to_json(val_elem, field_name, parent_field, True)
         return mapped
 
-    if field_name in CW_LIST_FIELDS and all(name == "member" for name in child_names):
-        return [_xml_element_to_json(child, field_name, field_name) for child in children]
+    if not is_list_item and field_name in CW_LIST_FIELDS and all(name == "member" for name in child_names):
+        return [_xml_element_to_json(child, field_name, field_name, True) for child in children]
 
     result: dict[str, object] = {}
     for child in children:
         name = _strip_ns(child.tag)
-        result[name] = _xml_element_to_json(child, name, field_name)
+        result[name] = _xml_element_to_json(child, name, field_name, False)
     return result
 
 
