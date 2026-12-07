@@ -1,0 +1,31 @@
+server:
+  port: ${SERVER_PORT:8085}
+
+spring:
+  application:
+    name: ${PROJECT_NAME:project5}-backend
+
+# Expose Actuator health and Micrometer metrics for local observability checks
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+logging:
+  pattern:
+    # Include correlated X-Amzn-Trace-Id from SLF4J MDC on every log line
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%thread] %logger{36} [traceId=%X{traceId:-none}] - %msg%n"
+
+app:
+  aws:
+    endpoint: ${LOCALSTACK_ENDPOINT:http://localhost:4566}
+    region: ${AWS_REGION:us-east-1}
+    access-key: ${AWS_ACCESS_KEY_ID:test}
+    secret-key: ${AWS_SECRET_ACCESS_KEY:test}
+    s3-bucket: ${S3_BUCKET_NAME:project5-documents-ingest}
+    cloudwatch-namespace: ${CLOUDWATCH_NAMESPACE:Project5/Application}
+    service-name: ${PROJECT_NAME:project5}-backend
+    environment: ${APP_ENVIRONMENT:production}
+    # Sends best-effort X-Ray segments to the unified LocalStack/Moto gateway
+    xray-enabled: ${XRAY_ENABLED:true}
