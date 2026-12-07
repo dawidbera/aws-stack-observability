@@ -1,0 +1,8 @@
+aws_region            = "us-east-1"
+localstack_endpoint   = "http://localhost:4566"
+project_name          = "project5"
+environment           = "production"
+s3_bucket_name        = "project5-documents-ingest"
+alert_email           = "ops-alerts@example.com"
+cpu_alarm_threshold   = 80
+error_alarm_threshold = 5

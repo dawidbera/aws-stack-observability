@@ -1,0 +1,73 @@
+services:
+  localstack:
+    image: localstack/localstack:3.8
+    container_name: project5-localstack
+    expose:
+      - "4566"
+    environment:
+      # Core LocalStack Community services (ec2 included for Terraform VPC/subnet lookups)
+      - SERVICES=s3,lambda,cloudwatch,logs,sns,sqs,iam,sts,ec2
+      - DEFAULT_REGION=us-east-1
+      - AWS_DEFAULT_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      # Preload configured services so health checks reflect readiness immediately
+      - EAGER_SERVICE_LOADING=1
+      - PERSISTENCE=0
+      - DEBUG=0
+    volumes:
+      # Named volume for LocalStack internal state and Lambda asset staging
+      - localstack_data:/var/lib/localstack
+      # Docker socket allows LocalStack to spawn Lambda execution containers
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:4566/_localstack/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
+
+  moto:
+    image: motoserver/moto:5.0.16
+    container_name: project5-moto
+    expose:
+      - "5000"
+    environment:
+      # Open-source Moto emulates RDS, ECS, and X-Ray alongside LocalStack Community
+      - MOTO_PORT=5000
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/moto-api/')"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+  aws-gateway:
+    image: motoserver/moto:5.0.16
+    container_name: project5-aws-gateway
+    depends_on:
+      localstack:
+        condition: service_healthy
+      moto:
+        condition: service_healthy
+    ports:
+      # Unified AWS API endpoint matching LocalStack default port 4566
+      - "4566:4566"
+    environment:
+      - LOCALSTACK_HOST=localstack
+      - LOCALSTACK_PORT=4566
+      - MOTO_HOST=moto
+      - MOTO_PORT=5000
+      - GATEWAY_PORT=4566
+    volumes:
+      - ./docker/aws-gateway/gateway.py:/app/gateway.py:ro
+    entrypoint: ["python3", "/app/gateway.py"]
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4566/_localstack/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 3s
+
+volumes:
+  localstack_data:
