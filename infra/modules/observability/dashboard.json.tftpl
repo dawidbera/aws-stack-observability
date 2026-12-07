@@ -1,0 +1,95 @@
+{
+  "widgets": [
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "RDS Connections & CPU Utilization",
+        "region": "${aws_region}",
+        "stat": "Average",
+        "period": 60,
+        "view": "timeSeries",
+        "metrics": [
+          ["AWS/RDS", "DatabaseConnections", "DBInstanceIdentifier", "${rds_instance_id}"],
+          ["AWS/RDS", "CPUUtilization", "DBInstanceIdentifier", "${rds_instance_id}"]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "S3 Ingest Bucket Usage",
+        "region": "${aws_region}",
+        "stat": "Average",
+        "period": 300,
+        "view": "timeSeries",
+        "metrics": [
+          ["AWS/S3", "NumberOfObjects", "BucketName", "${s3_bucket_name}", "StorageType", "AllStorageTypes"],
+          ["AWS/S3", "BucketSizeBytes", "BucketName", "${s3_bucket_name}", "StorageType", "StandardStorage"]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Lambda Invocations & Error Rate",
+        "region": "${aws_region}",
+        "stat": "Sum",
+        "period": 60,
+        "view": "timeSeries",
+        "metrics": [
+          ["AWS/Lambda", "Invocations", "FunctionName", "${lambda_function_name}"],
+          ["AWS/Lambda", "Errors", "FunctionName", "${lambda_function_name}"]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "ECS Backend CPU & Memory Utilization",
+        "region": "${aws_region}",
+        "stat": "Average",
+        "period": 60,
+        "view": "timeSeries",
+        "metrics": [
+          ["AWS/ECS", "CPUUtilization", "ClusterName", "${ecs_cluster_name}", "ServiceName", "${ecs_service_name}"],
+          ["AWS/ECS", "MemoryUtilization", "ClusterName", "${ecs_cluster_name}", "ServiceName", "${ecs_service_name}"]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 12,
+      "width": 24,
+      "height": 6,
+      "properties": {
+        "title": "Application Business Metrics (Uploads & Throughput)",
+        "region": "${aws_region}",
+        "stat": "Sum",
+        "period": 60,
+        "view": "timeSeries",
+        "metrics": [
+          ["Project5/Application", "document.upload.count", "Service", "${project_name}-backend", "Environment", "${environment}"],
+          ["Project5/Application", "files.processed.per_minute", "Service", "${project_name}-backend", "Environment", "${environment}"],
+          ["Project5/Application", "5XXError", "Service", "${project_name}-backend", "Environment", "${environment}"]
+        ]
+      }
+    }
+  ]
+}

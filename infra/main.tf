@@ -31,3 +31,19 @@ module "serverless" {
   s3_bucket_arn  = module.storage.bucket_arn
   s3_bucket_name = module.storage.bucket_name
 }
+
+module "observability" {
+  source = "./modules/observability"
+
+  aws_region            = var.aws_region
+  project_name          = var.project_name
+  environment           = var.environment
+  alert_email           = var.alert_email
+  cpu_alarm_threshold   = var.cpu_alarm_threshold
+  error_alarm_threshold = var.error_alarm_threshold
+  s3_bucket_name        = module.storage.bucket_name
+  rds_instance_id       = module.database.db_identifier
+  ecs_cluster_name      = module.compute.cluster_name
+  ecs_service_name      = module.compute.service_name
+  lambda_function_name  = module.serverless.function_name
+}

@@ -47,3 +47,28 @@ output "lambda_function_arn" {
   description = "ARN of the document processor Lambda function."
   value       = module.serverless.function_arn
 }
+
+output "sns_topic_arn" {
+  description = "ARN of the SNS alerting topic."
+  value       = module.observability.sns_topic_arn
+}
+
+output "alerts_sqs_queue_url" {
+  description = "URL of the SQS queue subscribed to SNS alerts."
+  value       = module.observability.alerts_sqs_queue_url
+}
+
+output "dashboard_name" {
+  description = "Name of the CloudWatch dashboard."
+  value       = module.observability.dashboard_name
+}
+
+output "high_cpu_alarm_name" {
+  description = "Name of the high CPU utilization CloudWatch alarm."
+  value       = module.observability.high_cpu_alarm_name
+}
+
+output "high_5xx_alarm_name" {
+  description = "Name of the high 5xx error count CloudWatch alarm."
+  value       = module.observability.high_5xx_alarm_name
+}
